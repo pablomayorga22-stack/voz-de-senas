@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voz de Señas</title>
+    <!-- Google Fonts: Playfair Display para titulos, DM Sans para cuerpo -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           VARIABLES Y RESET
+        ============================================================ */
+        :root {
+            --negro: #0a0a0a;
+            --blanco: #f5f2eb; /* blanco calido, no puro */
+            --acento: #c8a96e; /* dorado suave */
+            --acento2: #7eb8a4; /* verde agua */
+            --gris: #2a2a2a;
+            --gris-claro: #444;
+            --texto: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--negro);
+            color: var(--blanco);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ============================================================
+           HERO / ENCABEZADO
+        ============================================================ */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* lineas decorativas de fondo */
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 80px,
+                    rgba(200, 169, 110, 0.04) 80px,
+                    rgba(200, 169, 110, 0.04) 81px
+                );
+            pointer-events: none;
+        }
+
+        .hero-texto {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid var(--acento);
+            color: var(--acento);
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            margin-bottom: 32px;
+            width: fit-content;
+        }
+
+        .hero-titulo {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 6vw, 88px);
+            font-weight: 900;
+            line-height: 1.0;
+            margin-bottom: 24px;
+        }
+
+        .hero-titulo span {
+            color: var(--acento); /* "Señas" en dorado */
+            display: block;
+        }
+
+        .hero-subtitulo {
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 1.7;
+            color: rgba(245, 242, 235, 0.65);
+            max-width: 420px;
+            margin-bottom: 48px;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--acento);
+            color: var(--negro);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: 1px;
+            padding: 16px 32px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            width: fit-content;
+        }
+
+        .hero-btn:hover {
+            background: var(--blanco);
+            transform: translateY(-2px);
+        }
+
+        .hero-btn svg {
+            transition: transform 0.3s ease;
+        }
+
+        .hero-btn:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* lado derecho del hero: numero grande decorativo */
+        .hero-deco {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-deco::before {
+            content: 'LSM';
+            font-family: 'Playfair Display', serif;
+            font-size: 220px;
+            font-weight: 900;
+            color: rgba(200, 169, 110, 0.06);
+            position: absolute;
+            right: -20px;
+            user-select: none;
+        }
+
+        .hero-mano {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 169, 110, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulso 3s ease-in-out infinite;
+        }
+
+        .hero-mano::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 169, 110, 0.1);
+            animation: pulso 3s ease-in-out infinite 0.5s;
+        }
+
+        .hero-mano svg {
+            width: 140px;
+            height: 140px;
+            opacity: 0.8;
+        }
+
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* ============================================================
+           SECCION DE CAMARA / TRADUCTOR
+        ============================================================ */
+        .traductor {
+            background: var(--gris);
+            padding: 100px 60px;
+        }
+
+        .seccion-label {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--acento);
+            margin-bottom: 16px;
+        }
+
+        .seccion-titulo {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 700;
+            margin-bottom: 60px;
+            line-height: 1.2;
+        }
+
+        .traductor-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* contenedor del video */
+        .video-contenedor {
+            position: relative;
+            background: var(--negro);
+            aspect-ratio: 4/3;
+            overflow: hidden;
+        }
+
+        .video-contenedor img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* borde decorativo del video */
+        .video-contenedor::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(200, 169, 110, 0.3);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* esquinas decorativas */
+        .video-contenedor::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            border-top: 2px solid var(--acento);
+            border-left: 2px solid var(--acento);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: rgba(0,0,0,0.7);
+            color: var(--acento);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            z-index: 3;
+        }
+
+        /* panel de resultado */
+        .resultado-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .resultado-card {
+            background: var(--negro);
+            border: 1px solid rgba(200, 169, 110, 0.15);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .resultado-card:hover {
+            border-color: rgba(200, 169, 110, 0.4);
+        }
+
+        .resultado-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--acento);
+        }
+
+        .resultado-etiqueta {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(245, 242, 235, 0.4);
+            margin-bottom: 12px;
+        }
+
+        .resultado-texto {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--blanco);
+            min-height: 56px;
+            transition: all 0.4s ease;
+        }
+
+        /* animacion cuando cambia la traduccion */
+        .resultado-texto.cambiando {
+            color: var(--acento);
+            transform: scale(1.02);
+        }
+
+        .emocion-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .emocion-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--gris-claro);
+            transition: background 0.3s ease;
+        }
+
+        .emocion-dot.enojado { background: #e05252; }
+        .emocion-dot.confundido { background: #e0c452; }
+        .emocion-dot.neutra { background: var(--acento2); }
+
+        .emocion-nombre {
+            font-size: 15px;
+            color: rgba(245, 242, 235, 0.7);
+            text-transform: capitalize;
+        }
+
+        /* barra de confianza */
+        .confianza-contenedor {
+            margin-top: 8px;
+        }
+
+        .confianza-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(245, 242, 235, 0.35);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .confianza-barra-fondo {
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+            position: relative;
+        }
+
+        .confianza-barra {
+            height: 100%;
+            background: var(--acento);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* ============================================================
+           SECCION MISION Y VISION
+        ============================================================ */
+        .mv-seccion {
+            padding: 100px 60px;
+            background: var(--negro);
+        }
+
+        .mv-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px; /* separador entre las dos tarjetas */
+            max-width: 1100px;
+            margin: 60px auto 0;
+        }
+
+        .mv-card {
+            background: var(--gris);
+            padding: 60px 52px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+
+        .mv-card:hover {
+            background: #333;
+        }
+
+        /* numero decorativo de fondo */
+        .mv-numero {
+            position: absolute;
+            top: -20px;
+            right: 24px;
+            font-family: 'Playfair Display', serif;
+            font-size: 160px;
+            font-weight: 900;
+            color: rgba(200, 169, 110, 0.05);
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .mv-icono {
+            width: 48px;
+            height: 48px;
+            border: 1px solid var(--acento);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .mv-icono svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--acento);
+            fill: none;
+        }
+
+        .mv-titulo {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mv-flecha {
+            width: 20px;
+            height: 20px;
+            stroke: var(--acento);
+            fill: none;
+            transition: transform 0.3s ease;
+        }
+
+        .mv-card.abierto .mv-flecha {
+            transform: rotate(180deg);
+        }
+
+        .mv-preview {
+            font-size: 14px;
+            color: rgba(245, 242, 235, 0.5);
+            line-height: 1.6;
+        }
+
+        /* contenido expandible */
+        .mv-contenido {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .mv-card.abierto .mv-contenido {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        .mv-texto {
+            font-size: 15px;
+            line-height: 1.85;
+            color: rgba(245, 242, 235, 0.75);
+            padding-top: 20px;
+            border-top: 1px solid rgba(200, 169, 110, 0.15);
+            margin-top: 20px;
+        }
+
+        .mv-lista {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .mv-lista li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: rgba(245, 242, 235, 0.65);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .mv-lista li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--acento);
+        }
+
+        /* ============================================================
+           FOOTER
+        ============================================================ */
+        footer {
+            background: var(--gris);
+            padding: 40px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(200, 169, 110, 0.1);
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .footer-logo span {
+            color: var(--acento);
+        }
+
+        .footer-texto {
+            font-size: 12px;
+            color: rgba(245, 242, 235, 0.3);
+            letter-spacing: 1px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .hero-deco { display: none; }
+            .hero-texto { padding: 60px 32px; }
+            .traductor { padding: 60px 32px; }
+            .traductor-grid { grid-template-columns: 1fr; }
+            .mv-grid { grid-template-columns: 1fr; }
+            .mv-seccion { padding: 60px 32px; }
+            footer { flex-direction: column; gap: 16px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         HERO
+    ============================================================ -->
+    <section class="hero">
+        <div class="hero-texto">
+            <div class="hero-badge">Lengua de Señas Mexicana</div>
+            <h1 class="hero-titulo">
+                Voz de
+                <span>Señas</span>
+            </h1>
+            <p class="hero-subtitulo">
+                Sistema de traducción en tiempo real de LSM mediante inteligencia artificial y visión computacional. Haciendo la comunicación accesible para todos.
+            </p>
+            <a href="#traductor" class="hero-btn">
+                Ver traducción en vivo
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="hero-deco">
+            <div class="hero-mano">
+                <!-- icono de mano con señas -->
+                <svg viewBox="0 0 100 100" fill="none" stroke="#c8a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M50 80 C50 80 25 65 25 45 C25 35 32 28 40 30 C42 30 44 31 45 33 L45 20 C45 16 48 14 50 14 C52 14 55 16 55 20 L55 33 C56 31 58 30 60 30 C68 28 75 35 75 45 C75 65 50 80 50 80Z"/>
+                    <line x1="45" y1="33" x2="45" y2="50"/>
+                    <line x1="55" y1="33" x2="55" y2="50"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         TRADUCTOR EN VIVO
+    ============================================================ -->
+    <section class="traductor" id="traductor">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <p class="seccion-label">Sistema activo</p>
+            <h2 class="seccion-titulo">Traductor en<br>tiempo real</h2>
+
+            <div class="traductor-grid">
+
+                <!-- VIDEO DE LA CAMARA -->
+                <div class="video-contenedor">
+                    <!-- Flask sirve el video en /video como stream MJPEG -->
+                    <img src="/video" alt="Camara en vivo">
+                    <div class="video-label">● En vivo</div>
+                </div>
+
+                <!-- PANEL DE RESULTADOS -->
+                <div class="resultado-panel">
+
+                    <!-- traduccion de la seña -->
+                    <div class="resultado-card">
+                        <div class="resultado-etiqueta">Traducción detectada</div>
+                        <div class="resultado-texto" id="texto-sena">—</div>
+                        <div class="confianza-contenedor">
+                            <div class="confianza-label">Confianza</div>
+                            <div class="confianza-barra-fondo">
+                                <div class="confianza-barra" id="barra-confianza"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- emocion detectada -->
+                    <div class="resultado-card">
+                        <div class="resultado-etiqueta">Estado emocional</div>
+                        <div class="emocion-display">
+                            <div class="emocion-dot" id="emocion-dot"></div>
+                            <div class="emocion-nombre" id="emocion-nombre">Detectando...</div>
+                        </div>
+                    </div>
+
+                    <!-- instrucciones de uso -->
+                    <div class="resultado-card" style="border-color: rgba(126, 184, 164, 0.2);">
+                        <div class="resultado-card::before" style="background: var(--acento2);"></div>
+                        <div class="resultado-etiqueta">Cómo usar</div>
+                        <p style="font-size: 13px; color: rgba(245,242,235,0.55); line-height: 1.7;">
+                            Colócate frente a la cámara con buena iluminación. Realiza la seña completa y detente. El sistema traducirá automáticamente.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         MISION Y VISION
+    ============================================================ -->
+    <section class="mv-seccion" id="nosotros">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <p class="seccion-label">Nuestro propósito</p>
+            <h2 class="seccion-titulo">Misión &amp; Visión</h2>
+
+            <div class="mv-grid">
+
+                <!-- MISION -->
+                <div class="mv-card" id="card-mision" onclick="toggleCard('mision')">
+                    <div class="mv-numero">01</div>
+                    <div class="mv-icono">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4l3 3"/>
+                        </svg>
+                    </div>
+                    <div class="mv-titulo">
+                        Misión
+                        <svg class="mv-flecha" viewBox="0 0 24 24">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </div>
+                    <p class="mv-preview">Bridging communication barriers through technology.</p>
+                    <div class="mv-contenido" id="contenido-mision">
+                        <div class="mv-texto">
+                            Desarrollar tecnología accesible e inclusiva que permita la comunicación entre personas sordas y oyentes mediante la traducción automática de la Lengua de Señas Mexicana, reduciendo las barreras de comunicación en entornos cotidianos, educativos y de emergencia.
+                            <ul class="mv-lista">
+                                <li>Traducción en tiempo real con inteligencia artificial</li>
+                                <li>Accesible para cualquier usuario sin conocimiento técnico</li>
+                                <li>Soporte para múltiples señas y contextos emocionales</li>
+                                <li>Tecnología open-source y en constante mejora</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISION -->
+                <div class="mv-card" id="card-vision" onclick="toggleCard('vision')">
+                    <div class="mv-numero">02</div>
+                    <div class="mv-icono">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="mv-titulo">
+                        Visión
+                        <svg class="mv-flecha" viewBox="0 0 24 24">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </div>
+                    <p class="mv-preview">Un mundo donde el lenguaje no sea una barrera.</p>
+                    <div class="mv-contenido" id="contenido-vision">
+                        <div class="mv-texto">
+                            Ser la plataforma de referencia en México para la traducción automática de Lengua de Señas, contribuyendo a una sociedad más inclusiva donde toda persona, independientemente de su capacidad auditiva, tenga acceso pleno a la comunicación y la información.
+                            <ul class="mv-lista">
+                                <li>Expandir el vocabulario a más de 200 señas reconocidas</li>
+                                <li>Integración con dispositivos móviles y asistentes de voz</li>
+                                <li>Colaboración con instituciones educativas y de salud</li>
+                                <li>Impacto social medible en comunidades sordas de México</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FOOTER
+    ============================================================ -->
+    <footer>
+        <div class="footer-logo">Voz de <span>Señas</span></div>
+        <div class="footer-texto">LSM · Inteligencia Artificial · Accesibilidad</div>
+    </footer>
+
+    <!-- ============================================================
+         JAVASCRIPT: actualizar traduccion y manejar colapsables
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // ACTUALIZAR TRADUCCION CADA 500ms via AJAX
+        // ============================================================
+        let ultimoTexto = ''; // guardar ultimo texto para detectar cambios
+
+        function actualizarEstado() {
+            fetch('/estado') // llamar al endpoint de Flask que devuelve JSON
+                .then(res => res.json())
+                .then(data => {
+                    const textoEl = document.getElementById('texto-sena');
+                    const barraEl = document.getElementById('barra-confianza');
+                    const dotEl = document.getElementById('emocion-dot');
+                    const nombreEl = document.getElementById('emocion-nombre');
+
+                    // actualizar texto de la seña solo si cambio
+                    if (data.texto_sena !== ultimoTexto) {
+                        ultimoTexto = data.texto_sena;
+                        textoEl.classList.add('cambiando'); // animacion al cambiar
+                        textoEl.textContent = data.texto_sena || '—';
+                        setTimeout(() => textoEl.classList.remove('cambiando'), 400); // quitar animacion
+                    }
+
+                    // actualizar barra de confianza
+                    const pct = Math.round((data.confianza || 0) * 100);
+                    barraEl.style.width = pct + '%';
+
+                    // actualizar emocion con color correspondiente
+                    const emocion = data.emocion || '';
+                    dotEl.className = 'emocion-dot ' + emocion; // clase CSS segun emocion
+                    nombreEl.textContent = emocion ? emocion.charAt(0).toUpperCase() + emocion.slice(1) : 'Detectando...';
+                })
+                .catch(() => {}); // ignorar errores de red silenciosamente
+        }
+
+        // llamar cada 500ms para mantener la UI actualizada en tiempo real
+        setInterval(actualizarEstado, 500);
+        actualizarEstado(); // llamar inmediatamente al cargar la pagina
+
+        // ============================================================
+        // COLAPSABLES DE MISION Y VISION
+        // ============================================================
+        function toggleCard(id) {
+            const card = document.getElementById('card-' + id); // obtener la tarjeta
+            const estaAbierto = card.classList.contains('abierto'); // ver si ya esta abierta
+
+            // cerrar todas las tarjetas primero
+            document.querySelectorAll('.mv-card').forEach(c => c.classList.remove('abierto'));
+
+            // si no estaba abierta, abrirla
+            if (!estaAbierto) {
+                card.classList.add('abierto');
+            }
+        }
+    </script>
+
+</body>
+</html>

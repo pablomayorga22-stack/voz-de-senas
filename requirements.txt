@@ -1,0 +1,6 @@
+flask
+mediapipe
+opencv-python-headless
+scikit-learn
+joblib
+numpy
